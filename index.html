@@ -20,6 +20,9 @@
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
+  <!-- Barra de Progresso da Rolagem -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
   <!-- Barra Superior Institucional -->
   <div class="top-bar">
     <div class="container top-bar__inner">
@@ -126,11 +129,11 @@
   <main>
     <!-- Seção 1: Hero Corporativo & Industrial -->
     <section class="hero" id="inicio">
-      <div class="hero__bg" aria-hidden="true"></div>
+      <div class="hero__bg" data-parallax="bg" aria-hidden="true"></div>
       <div class="hero__accent-line" aria-hidden="true"></div>
 
       <div class="container hero__grid">
-        <div class="hero__content">
+        <div class="hero__content" data-parallax="content">
           <div class="hero__eyebrow">
             <span class="badge-dot"></span>
             <span>Linha Automotiva Leve &amp; Linha Pesada</span>
@@ -195,7 +198,7 @@
         </div>
 
         <!-- Cartão de Visitas Visual com Medalhão da Marca -->
-        <aside class="hero__card" aria-label="Identidade HGM Empreendimentos">
+        <aside class="hero__card" data-parallax="card" aria-label="Identidade HGM Empreendimentos">
           <div class="hero__medallion-wrap">
             <img
               src="assets/img/logo-medallion.png"
@@ -231,20 +234,22 @@
       </div>
     </section>
 
-    <!-- Seção 2: Faixa Editável de Marcas -->
+    <!-- Seção 2: Faixa Editável de Marcas (Esteira Infinita) -->
     <section class="brands-strip" aria-label="Principais marcas comercializadas">
       <div class="container">
-        <div class="brands-strip__header">
+        <div class="brands-strip__header" data-reveal="up">
           <span class="brands-strip__label">Principais marcas com as quais trabalhamos</span>
         </div>
-        <div class="brands-strip__grid" id="marcasContainer"></div>
+        <div class="brands-marquee">
+          <div class="brands-marquee__track" id="marcasContainer"></div>
+        </div>
       </div>
     </section>
 
     <!-- Seção 3: Categorias de Produtos -->
     <section class="section section--ice" id="categorias">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header" data-reveal="up">
           <span class="section-eyebrow">Portfólio HGM</span>
           <h2 class="section-title">Linhas de Produtos para Leve e Pesada</h2>
           <p class="section-subtitle">
@@ -259,7 +264,7 @@
     <!-- Seção 4: Vitrine "Campeões de Venda" com Abas de Filtro -->
     <section class="section section--white" id="vitrine">
       <div class="container">
-        <div class="section-header section-header--split">
+        <div class="section-header section-header--split" data-reveal="up">
           <div>
             <span class="section-eyebrow">Vitrine em Destaque</span>
             <h2 class="section-title">Campeões de Venda</h2>
@@ -294,7 +299,7 @@
     <!-- Seção 5: Diferenciais & Segurança Mercado Livre -->
     <section class="section section--navy" id="diferenciais">
       <div class="container">
-        <div class="section-header section-header--light">
+        <div class="section-header section-header--light" data-reveal="up">
           <span class="section-eyebrow section-eyebrow--gold">Confiança &amp; Garantia</span>
           <h2 class="section-title">Por que comprar com a HGM no Mercado Livre?</h2>
           <p class="section-subtitle">
@@ -304,7 +309,7 @@
 
         <div class="differentials-grid" id="diferenciaisContainer"></div>
 
-        <div class="ml-banner">
+        <div class="ml-banner" data-reveal="up">
           <div class="ml-banner__content">
             <span class="ml-banner__badge">Loja Oficial no Mercado Livre</span>
             <h3 class="ml-banner__title">Pronto para fazer seu pedido com segurança e Nota Fiscal?</h3>
@@ -332,7 +337,7 @@
     <!-- Seção 6: Sobre a HGM & Canal Oficial de Vendas -->
     <section class="section section--ice" id="sobre">
       <div class="container about-grid">
-        <div class="about-info">
+        <div class="about-info" data-reveal="left">
           <span class="section-eyebrow">Quem Somos</span>
           <h2 class="section-title">HGM Empreendimentos</h2>
           <p class="about-info__lead">
@@ -343,18 +348,18 @@
           </p>
 
           <div class="about-highlights">
-            <div class="about-stat">
+            <div class="about-stat" data-reveal="up" style="--reveal-delay: 80ms">
               <span class="about-stat__value">Leve &amp; Pesada</span>
               <span class="about-stat__label">Soluções completas da linha passeio ao diesel pesado</span>
             </div>
-            <div class="about-stat">
+            <div class="about-stat" data-reveal="up" style="--reveal-delay: 160ms">
               <span class="about-stat__value">PF e CNPJ</span>
               <span class="about-stat__label">Emissão de Nota Fiscal para particulares, oficinas e frotas</span>
             </div>
           </div>
         </div>
 
-        <div class="support-card">
+        <div class="support-card" data-reveal="right">
           <div class="support-card__header">
             <span class="support-card__badge">Canal Oficial de Vendas</span>
             <h3 class="support-card__title">Atendimento e compras direto no Mercado Livre</h3>
@@ -415,7 +420,7 @@
   <!-- Rodapé Institucional -->
   <footer class="site-footer">
     <div class="container footer-grid">
-      <div class="footer-brand">
+      <div class="footer-brand" data-reveal="up" style="--reveal-delay: 0ms">
         <div class="footer-brand__top">
           <img
             src="assets/img/logo-medallion.png"
@@ -434,7 +439,7 @@
         </p>
       </div>
 
-      <div class="footer-col">
+      <div class="footer-col" data-reveal="up" style="--reveal-delay: 90ms">
         <h3 class="footer-col__title">Navegação</h3>
         <ul class="footer-links">
           <li><a href="#inicio">Início</a></li>
@@ -445,7 +450,7 @@
         </ul>
       </div>
 
-      <div class="footer-col">
+      <div class="footer-col" data-reveal="up" style="--reveal-delay: 180ms">
         <h3 class="footer-col__title">Canais Oficiais</h3>
         <ul class="footer-contact">
           <li>
@@ -489,6 +494,17 @@
       </div>
     </div>
   </footer>
+
+  <!-- Botão Circular de Voltar ao Topo com Progresso -->
+  <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Voltar ao topo" title="Voltar ao topo">
+    <svg class="scroll-top-btn__ring" viewBox="0 0 48 48" aria-hidden="true">
+      <circle class="scroll-top-btn__track" cx="24" cy="24" r="21"></circle>
+      <circle class="scroll-top-btn__progress" id="scrollTopRing" cx="24" cy="24" r="21"></circle>
+    </svg>
+    <svg class="scroll-top-btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
 
   <!-- Carregamento clássico compatível com abertura direta (file://) e servidor web -->
   <script src="dados-loja.js"></script>

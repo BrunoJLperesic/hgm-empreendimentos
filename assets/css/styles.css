@@ -429,13 +429,17 @@ a:focus-visible {
 
 .hero__bg {
   position: absolute;
-  inset: 0;
+  top: -16%;
+  right: 0;
+  bottom: -16%;
+  left: 0;
   background-image:
     linear-gradient(95deg, rgba(11, 23, 42, 0.96) 0%, rgba(21, 33, 57, 0.88) 52%, rgba(24, 52, 91, 0.72) 100%),
     url("../img/hero-bg.jpg");
   background-size: cover;
   background-position: center right;
   opacity: 1;
+  will-change: transform;
   z-index: 0;
 }
 
@@ -626,12 +630,39 @@ a:focus-visible {
   color: var(--text-muted);
 }
 
-.brands-strip__grid {
+.brands-marquee {
+  overflow: hidden;
+  position: relative;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.brands-marquee__track {
   display: flex;
-  flex-wrap: wrap;
+  width: max-content;
+  animation: hgmMarquee 28s linear infinite;
+  will-change: transform;
+}
+
+.brands-marquee:hover .brands-marquee__track {
+  animation-play-state: paused;
+}
+
+.brands-marquee__group {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
+  gap: 14px;
+  padding-right: 14px;
+  flex-shrink: 0;
+}
+
+@keyframes hgmMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
 .brand-pill {
@@ -644,6 +675,8 @@ a:focus-visible {
   font-size: 0.88rem;
   letter-spacing: 0.04em;
   color: var(--navy-800);
+  flex-shrink: 0;
+  white-space: nowrap;
   transition: border-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
 }
 
@@ -658,6 +691,7 @@ a:focus-visible {
    ========================================================================== */
 .section {
   padding: 78px 0;
+  overflow-x: clip;
 }
 
 .section--ice {
@@ -1276,6 +1310,7 @@ a:focus-visible {
   color: var(--text-light);
   padding-top: 60px;
   border-top: 3px solid var(--cyan-500);
+  overflow-x: clip;
 }
 
 .footer-grid {
@@ -1394,6 +1429,129 @@ a:focus-visible {
 }
 
 /* ==========================================================================
+   Animações de Scroll Moderno (Barra de Progresso, Reveal & Voltar ao Topo)
+   ========================================================================== */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 1100;
+  background: linear-gradient(90deg, var(--navy-800), var(--cyan-400) 65%, var(--gold-400));
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+  pointer-events: none;
+}
+
+html.has-scroll-anim [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 36px, 0) scale(0.98);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+html.has-scroll-anim [data-reveal="left"] {
+  transform: translate3d(-32px, 0, 0);
+}
+
+html.has-scroll-anim [data-reveal="right"] {
+  transform: translate3d(32px, 0, 0);
+}
+
+html.has-scroll-anim [data-reveal="zoom"] {
+  transform: translate3d(0, 24px, 0) scale(0.94);
+}
+
+html.has-scroll-anim [data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.scroll-top-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 950;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--navy-900);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(11, 23, 42, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px) scale(0.92);
+  transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s ease;
+}
+
+.scroll-top-btn.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.scroll-top-btn:hover {
+  background: var(--navy-800);
+  transform: translateY(-3px) scale(1.04);
+}
+
+.scroll-top-btn__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.scroll-top-btn__track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 3;
+}
+
+.scroll-top-btn__progress {
+  fill: none;
+  stroke: var(--cyan-400);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 132;
+  stroke-dashoffset: 132;
+}
+
+.scroll-top-btn__arrow {
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .brands-marquee__track {
+    animation: none;
+  }
+
+  html.has-scroll-anim [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
    Responsividade
    ========================================================================== */
 @media (max-width: 1120px) {
@@ -1498,5 +1656,12 @@ a:focus-visible {
 
   .ml-banner__btn {
     width: 100%;
+  }
+
+  .scroll-top-btn {
+    right: 16px;
+    bottom: 16px;
+    width: 48px;
+    height: 48px;
   }
 }

@@ -158,11 +158,19 @@
     var container = document.getElementById("marcasContainer");
     if (!container || !Array.isArray(marcas)) return;
 
-    container.innerHTML = marcas
+    var grupoHtml = marcas
       .map(function (marca) {
         return '<span class="brand-pill">' + escapeHtml(marca) + "</span>";
       })
       .join("");
+
+    container.innerHTML =
+      '<div class="brands-marquee__group">' +
+      grupoHtml +
+      "</div>" +
+      '<div class="brands-marquee__group" aria-hidden="true">' +
+      grupoHtml +
+      "</div>";
   }
 
   function renderizarCategorias(categorias, urlPadraoMl) {
@@ -170,7 +178,7 @@
     if (!container || !Array.isArray(categorias)) return;
 
     container.innerHTML = categorias
-      .map(function (cat) {
+      .map(function (cat, idx) {
         var iconeSvg = ICONES_CATEGORIA[cat.icone] || ICONES_CATEGORIA.lubrificantes;
         var linkDestino = cat.linkMercadoLivre || urlPadraoMl;
         var tagsHtml = (cat.itens || [])
@@ -180,7 +188,9 @@
           .join("");
 
         return (
-          '<article class="category-card">' +
+          '<article class="category-card" data-reveal="up" style="--reveal-delay: ' +
+          idx * 85 +
+          'ms">' +
           '  <div class="category-card__top">' +
           '    <div class="category-card__icon">' + iconeSvg + "</div>" +
           '    <span class="category-card__segment">' + escapeHtml(cat.segmento) + "</span>" +
@@ -201,6 +211,43 @@
       .join("");
   }
 
+  var revealObserver = null;
+
+  function observarElementosReveal(escopo) {
+    var raiz = escopo || document;
+    var itens = Array.prototype.slice.call(raiz.querySelectorAll("[data-reveal]"));
+    if (!itens.length) return;
+
+    if (
+      !document.documentElement.classList.contains("has-scroll-anim") ||
+      !("IntersectionObserver" in window)
+    ) {
+      itens.forEach(function (el) {
+        el.classList.add("is-visible");
+      });
+      return;
+    }
+
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -48px 0px" }
+      );
+    }
+
+    itens.forEach(function (el) {
+      if (!el.classList.contains("is-visible")) {
+        revealObserver.observe(el);
+      }
+    });
+  }
+
   function renderizarProdutos(produtos, categoriaSelecionada, urlPadraoMl) {
     var container = document.getElementById("produtosContainer");
     if (!container) return;
@@ -210,10 +257,14 @@
     });
 
     container.innerHTML = lista
-      .map(function (prod) {
+      .map(function (prod, idx) {
         var linkProduto = prod.linkMercadoLivre || urlPadraoMl;
         return (
-          '<article class="product-card" data-categoria="' + escapeHtml(prod.categoriaId) + '">' +
+          '<article class="product-card" data-categoria="' +
+          escapeHtml(prod.categoriaId) +
+          '" data-reveal="up" style="--reveal-delay: ' +
+          (idx % 3) * 85 +
+          'ms">' +
           '  <div class="product-card__media">' +
           '    <img src="' + escapeHtml(prod.imagem) + '" alt="' + escapeHtml(prod.nome) + '" class="product-card__img" loading="lazy" />' +
           '    <div class="product-card__badges">' +
@@ -242,6 +293,8 @@
         );
       })
       .join("");
+
+    observarElementosReveal(container);
 
     // Fallback elegante caso alguma imagem editada futuramente não seja encontrada
     container.querySelectorAll(".product-card__img").forEach(function (img) {
@@ -320,10 +373,12 @@
     if (!container || !Array.isArray(diferenciais)) return;
 
     container.innerHTML = diferenciais
-      .map(function (item) {
+      .map(function (item, idx) {
         var icone = ICONES_DIFERENCIAIS[item.icone] || ICONES_DIFERENCIAIS.original;
         return (
-          '<article class="diff-card">' +
+          '<article class="diff-card" data-reveal="up" style="--reveal-delay: ' +
+          idx * 85 +
+          'ms">' +
           '  <div class="diff-card__icon">' + icone + "</div>" +
           '  <h3 class="diff-card__title">' + escapeHtml(item.titulo) + "</h3>" +
           '  <p class="diff-card__desc">' + escapeHtml(item.descricao) + "</p>" +
@@ -403,7 +458,164 @@
     }
   }
 
+  function configurarScrollModerno(reducedMotion) {
+    var progressBar = document.getElementById("scrollProgress");
+    var topBtn = document.getElementById("scrollTopBtn");
+    var topRing = document.getElementById("scrollTopRing");
+    var heroEl = document.getElementById("inicio");
+    var parallaxBg = document.querySelector('[data-parallax="bg"]');
+    var parallaxCard = document.querySelector('[data-parallax="card"]');
+    var parallaxContent = document.querySelector('[data-parallax="content"]');
+    var mlBanner = document.querySelector(".ml-banner");
+    var circunferencia = 132;
+
+    var visualRaf = 0;
+
+    function atualizarVisuaisScroll() {
+      visualRaf = 0;
+      var scrollY = window.scrollY || window.pageYOffset || 0;
+      var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      var progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
+
+      if (progressBar) {
+        progressBar.style.transform = "scaleX(" + progress.toFixed(4) + ")";
+      }
+
+      if (topBtn) {
+        topBtn.classList.toggle("is-visible", scrollY > 360);
+      }
+
+      if (topRing) {
+        topRing.style.strokeDashoffset = (circunferencia * (1 - progress)).toFixed(2);
+      }
+
+      if (reducedMotion) return;
+
+      var heroHeight = heroEl ? heroEl.offsetHeight : 700;
+      var desktop = window.innerWidth >= 992;
+
+      if (scrollY < heroHeight + 120) {
+        if (parallaxBg) {
+          parallaxBg.style.transform =
+            "translate3d(0, " + (scrollY * 0.24).toFixed(1) + "px, 0) scale(1.06)";
+        }
+        if (parallaxCard) {
+          parallaxCard.style.transform = desktop
+            ? "translate3d(0, " + (-scrollY * 0.08).toFixed(1) + "px, 0)"
+            : "";
+        }
+        if (parallaxContent) {
+          parallaxContent.style.transform = desktop
+            ? "translate3d(0, " + (scrollY * 0.06).toFixed(1) + "px, 0)"
+            : "";
+        }
+      }
+
+      if (mlBanner && mlBanner.classList.contains("is-visible")) {
+        var rect = mlBanner.getBoundingClientRect();
+        var vh = window.innerHeight || 800;
+        if (rect.top < vh && rect.bottom > 0) {
+          var centerOffset = (rect.top + rect.height / 2 - vh / 2) / vh;
+          var shiftY = Math.max(-12, Math.min(12, centerOffset * 20));
+          mlBanner.style.transform = "translate3d(0, " + shiftY.toFixed(1) + "px, 0)";
+        }
+      }
+    }
+
+    function agendarAtualizacaoVisual() {
+      if (!visualRaf) {
+        visualRaf = window.requestAnimationFrame(atualizarVisuaisScroll);
+      }
+    }
+
+    window.addEventListener("scroll", agendarAtualizacaoVisual, { passive: true });
+    window.addEventListener("resize", agendarAtualizacaoVisual, { passive: true });
+    atualizarVisuaisScroll();
+
+    // Botão voltar ao topo
+    if (topBtn) {
+      topBtn.addEventListener("click", function () {
+        cancelarInercia();
+        window.scrollTo({
+          top: 0,
+          behavior: reducedMotion ? "auto" : "smooth"
+        });
+      });
+    }
+
+    // Inércia suave de rolagem no desktop (ponteiro fino) sem travar trackpad/zoom/teclado
+    var targetY = window.scrollY || 0;
+    var currentY = targetY;
+    var inertiaRaf = 0;
+
+    function cancelarInercia() {
+      if (inertiaRaf) {
+        window.cancelAnimationFrame(inertiaRaf);
+        inertiaRaf = 0;
+      }
+      targetY = window.scrollY || 0;
+      currentY = targetY;
+    }
+
+    function animarInercia() {
+      var diff = targetY - currentY;
+      if (Math.abs(diff) < 0.6) {
+        window.scrollTo({ top: targetY, behavior: "instant" });
+        currentY = targetY;
+        inertiaRaf = 0;
+        return;
+      }
+      currentY += diff * 0.11;
+      window.scrollTo({ top: currentY, behavior: "instant" });
+      inertiaRaf = window.requestAnimationFrame(animarInercia);
+    }
+
+    var ponteiroFino =
+      !reducedMotion &&
+      window.matchMedia &&
+      window.matchMedia("(pointer: fine)").matches;
+
+    if (ponteiroFino) {
+      window.addEventListener(
+        "wheel",
+        function (ev) {
+          if (ev.ctrlKey || ev.metaKey || ev.defaultPrevented) return;
+          var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          if (maxScroll <= 0) return;
+
+          ev.preventDefault();
+          if (!inertiaRaf) {
+            currentY = window.scrollY || 0;
+            targetY = currentY;
+          }
+          var delta = ev.deltaMode === 1 ? ev.deltaY * 32 : ev.deltaY;
+          targetY = Math.max(0, Math.min(maxScroll, targetY + delta * 1.05));
+          if (!inertiaRaf) {
+            inertiaRaf = window.requestAnimationFrame(animarInercia);
+          }
+        },
+        { passive: false }
+      );
+
+      ["mousedown", "touchstart", "keydown"].forEach(function (evtName) {
+        window.addEventListener(evtName, cancelarInercia, { passive: true });
+      });
+
+      document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+        anchor.addEventListener("click", cancelarInercia);
+      });
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    var reducedMotion =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!reducedMotion) {
+      document.documentElement.classList.add("has-scroll-anim");
+    }
+
     var dados = window.DADOS_HGM || {};
     var urlLoja = (dados.links && dados.links.mercadoLivreLoja) || "#";
 
@@ -413,5 +625,7 @@
     configurarVitrine(dados);
     renderizarDiferenciais(dados.diferenciais || []);
     configurarNavegacao();
+    observarElementosReveal(document);
+    configurarScrollModerno(reducedMotion);
   });
 })();
